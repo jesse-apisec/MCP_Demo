@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  # PostgreSQL database for MCP server
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app_data
+      POSTGRES_USER: mcp_service
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mcp_service -d app_data"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MCP Postgres server - provides database access to Claude
+  mcp-postgres:
+    image: node:20-alpine
+    command: npx -y @modelcontextprotocol/server-postgres postgresql://mcp_service:${DB_PASSWORD:-changeme}@postgres:5432/app_data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - NODE_ENV=production
+
+  # Custom internal MCP server
+  internal-mcp:
+    build:
+      context: ./mcp-server
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - API_KEY=${INTERNAL_API_KEY}
+      - LOG_LEVEL=info
+    volumes:
+      - ./config:/app/config:ro
+
+  # Redis for MCP memory/caching
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+volumes:
+  pgdata:
+  redisdata:

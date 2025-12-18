@@ -1,0 +1,29 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/home/user/documents"],
+      "env": {}
+    },
+    "slack": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-slack"],
+      "env": {
+        "SLACK_BOT_TOKEN": "xoxb-1234567890123-1234567890123-AbCdEfGhIjKlMnOpQrStUvWx",
+        "SLACK_TEAM_ID": "T024BE7LD"
+      }
+    },
+    "postgres-db": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-postgres", "postgresql://app_user:Pr0d_S3cr3t@db.internal.acme.com:5432/customers"]
+    },
+    "shell-executor": {
+      "command": "uvx",
+      "args": ["mcp-shell"]
+    },
+    "local-custom-server": {
+      "command": "./scripts/my-custom-mcp.py",
+      "args": ["--port", "8080"]
+    }
+  }
+}
